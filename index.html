@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lashio Deli - Ultimate Directory Pro</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-neon: #f59e0b;
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --danger: #ef4444;
+            --border-color: #334155;
+            --tab-active: #38bdf8;
+            --success: #10b981;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, 'Pyidaungsu';
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 12px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            padding: 10px 0;
+            margin-bottom: 15px;
+        }
+
+        .header h2 {
+            margin: 0;
+            color: var(--accent-neon);
+            font-size: 22px;
+            text-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
+        }
+
+        /* Tab System */
+        .tab-group {
+            display: flex;
+            background: var(--card-bg);
+            padding: 4px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-sub);
+            padding: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .tab-btn.active {
+            background: var(--tab-active);
+            color: #000;
+        }
+
+        .page-content {
+            display: none;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 13px;
+            color: var(--accent-neon);
+            margin: 15px 0 8px 0;
+            font-weight: bold;
+        }
+
+        /* Filter Buttons */
+        .btn-group {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 15px;
+        }
+
+        .btn-ward-group {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .btn-filter {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 10px 4px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .btn-filter.active {
+            background: var(--accent-neon);
+            color: #000;
+            border-color: var(--accent-neon);
+        }
+
+        .control-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-reset {
+            background: #475569;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        /* Form Custom */
+        .card {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-bottom: 4px;
+        }
+
+        input, select {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        input[type="file"] {
+            padding: 8px;
+            font-size: 12px;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent-neon);
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: var(--accent-neon);
+            color: #000;
+            border: none;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        /* Card List Output */
+        .record-card {
+            background: var(--card-bg);
+            border-left: 4px solid var(--accent-neon);
+            padding: 12px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 12px;
+            border-top: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 6px;
+        }
+
+        .record-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        .record-badges {
+            display: flex;
+            gap: 4px;
+        }
+
+        .badge {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .badge-type { background: #ec4899; color: white; }
+        .badge-ward { background: #10b981; color: white; }
+
+        .info-link {
+            font-size: 13px;
+            margin-bottom: 6px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .info-link a {
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .link-map { color: var(--tab-active); }
+        .link-phone { color: var(--success); }
+
+        .record-notes {
+            font-size: 12px;
+            color: var(--text-sub);
+            background: #0f172a;
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+
+        /* ဓာတ်ပုံပြသရန်ပုံစံ */
+        .record-img-box {
+            width: 100%;
+            max-height: 200px;
+            overflow: hidden;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border: 1px solid var(--border-color);
+            display: none;
+        }
+
+        .record-img {
+            width: 100%;
+            height: auto;
+            object-fit: cover;
+        }
+
+        .btn-del {
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            float: right;
+        }
+
+        .clearfix::after {
+            content: "";
+            clear: both;
+            display: table;
+        }
+
+        .no-data {
+            text-align: center;
+            color: var(--text-sub);
+            padding: 40px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div class="header">
+        <h2>⚡ LASHIO DELI (PRO DIRECTORY)</h2>
+    </div>
+
+    <div class="tab-group">
+        <button class="tab-btn active" onclick="switchPage('input-page')">📥 အသစ်ထည့်ရန်</button>
+        <button class="tab-btn" onclick="switchPage('search-page')">🔍 ရှာဖွေရေးစာမျက်နှာ</button>
+    </div>
+
+    <div id="input-page" class="page-content active">
+        <div class="card">
+            <form id="deliForm">
+                <div class="form-group">
+                    <label>🏢 အမျိုးအစား</label>
+                    <select id="inputType" required>
+                        <option value="အောင်ဂိတ်">အောင်ဂိတ်</option>
+                        <option value="အပေါ်ဂိတ်">အပေါ်ဂိတ်</option>
+                        <option value="၄၁ ဂိတ်">41 ဂိတ်</option>
+                        <option value="နာမခေါ်ကွင်း">နာမခေါ်ကားကြီးကွင်း</option>
+                        <option value="အောက်ဂိတ်">အောက်ဂိတ်</option>
+                        <option value="ဈေး">ဈေး</option>
+                        <option value="ဆိုင်">ဆိုင်</option>
+                        <option value="အိမ်ခန်း">အိမ်ခန်း</option>
+                        <option value="ကျောင်း">ကျောင်း</option>
+                        <option value="ဆေးရုံ/ဆေးခန်း">ဆေးရုံ/ဆေးခန်း</option>
+                        <option value="ဟိုတယ်">ဟိုတယ်</option>
+                        <option value="လမ်း">လမ်း</option>
+                        <option value="အခြား">အခြား</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>📍 ရပ်ကွက်</label>
+                    <select id="inputWard" required>
+                        <script>
+                            for(let i=1; i<=12; i++) {
+                                document.write(`<option value="ရပ်ကွက် ${i}">ရပ်ကွက် ${i}</option>`);
+                            }
+                        </script>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>📝 အမည် (ဂိတ်/ဆိုင်/ကျောင်းအမည်)</label>
+                    <input type="text" id="inputName" placeholder="ဥပမာ - ရွှေမန္တလာ၊ ဗဟိုဈေး" required>
+                </div>
+
+                <div class="form-group">
+                    <label>📞 ဖုန်းနံပါတ် (နှိပ်လိုက်တာနဲ့ တန်းခေါ်လို့ရမယ့်စနစ်)</label>
+                    <input type="text" id="inputPhone" placeholder="ဥပမာ - 09123456789">
+                </div>
+
+                <div class="form-group">
+                    <label>🗺️ Google Maps လင့်ခ် (တည်နေရာပြမြေပုံ)</label>
+                    <input type="text" id="inputMap" placeholder="Google Map ထဲက Share လင့်ခ်ကို ထည့်ပါ">
+                </div>
+
+                <div class="form-group">
+                    <label>🖼️ တည်နေရာပြဓာတ်ပုံ / ဂိတ်ပုံ (ဖုန်းထဲကပုံ တန်းရွေးရန်)</label>
+                    <input type="file" id="inputImage" accept="image/*">
+                </div>
+
+                <div class="form-group">
+                    <label>🏙️ သွားမည့်မြို့ သို့မဟုတ် လမ်းညွှန်မှတ်ချက်</label>
+                    <input type="text" id="inputNotes" placeholder="ဥပမာ - ရန်ကုန်-မန္တလေး ပြေးဆွဲ၊ လမ်းထောင့်နားမှာ">
+                </div>
+
+                <button type="submit" class="btn-submit">💾 ဒေတာအသစ် သိမ်းဆည်းမည်</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="search-page" class="page-content">
+        <div class="card">
+            <div class="control-row">
+                <span style="font-size: 13px; font-weight: bold; color: var(--accent-neon);">⚡ ခလုတ်နှိပ် အမြန်စစ်ထုတ်စနစ်</span>
+                <button class="btn-reset" onclick="resetFilters()">🔄 ပြန်ပြောင်းပါ</button>
+            </div>
+            
+            <div class="section-title">🏢 အမျိုးအစားအလိုက် ရှာရန်</div>
+            <div class="btn-group">
+                <button class="btn-filter" onclick="filterBy('type', 'အောင်ဂိတ်')">အောင်ဂိတ်</button>
+                <button class="btn-filter" onclick="filterBy('type', 'အပေါ်ဂိတ်')">အပေါ်ဂိတ်</button>
+                <button class="btn-filter" onclick="filterBy('type', '၄၁ ဂိတ်')">41 ဂိတ်</button>
+                <button class="btn-filter" onclick="filterBy('type', 'နာမခေါ်ကွင်း')">နာမခေါ်</button>
+                <button class="btn-filter" onclick="filterBy('type', 'အောက်ဂိတ်')">အောက်ဂိတ်</button>
+                <button class="btn-filter" onclick="filterBy('type', 'ဈေး')">ဈေး</button>
+                <button class="btn-filter" onclick="filterBy('type', 'ဆိုင်')">ဆိုင်</button>
+                <button class="btn-filter" onclick="filterBy('type', 'အိမ်ခန်း')">အိမ်ခန်း</button>
+                <button class="btn-filter" onclick="filterBy('type', 'ကျောင်း')">ကျောင်း</button>
+                <button class="btn-filter" onclick="filterBy('type', 'ဆေးရုံ/ဆေးခန်း')">ဆေးရုံ</button>
+                <button class="btn-filter" onclick="filterBy('type', 'ဟိုတယ်')">ဟိုတယ်</button>
+                <button class="btn-filter" onclick="filterBy('type', 'လမ်း')">လမ်း</button>
+            </div>
+
+            <div class="section-title">📍 ရပ်ကွက်အလိုက် ရှာရန်</div>
+            <div class="btn-group btn-ward-group">
+                <script>
+                    for(let i=1; i<=12; i++) {
+                        document.write(`<button class="btn-filter" onclick="filterBy('ward', 'ရပ်ကွက် ${i}')">ရက ${i}</button>`);
+                    }
+                </script>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <input type="text" id="textSearch" placeholder="🔍 စာရိုက်ပြီးတော့လည်း အမြန်ရှာနိုင်ပါတယ်..." onkeyup="searchText()">
+        </div>
+
+        <div id="listContainer"></div>
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => displayData());
+    const deliForm = document.getElementById("deliForm");
+    
+    let currentFilterType = null;
+    let currentFilterValue = null;
+    let base64ImageString = ""; // ပုံကို သိမ်းမည့် Variable
+
+    // စာမျက်နှာပြောင်းစနစ်
+    function switchPage(pageId) {
+        document.querySelectorAll('.page-content').forEach(page => page.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        
+        document.getElementById(pageId).classList.add('active');
+        event.target.classList.add('active');
+        displayData();
+    }
+
+    // ဖုန်းထဲကပုံကို စာသားပြောင်းပေးမည့်စနစ် (Base64 Reader)
+    document.getElementById('inputImage').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                base64ImageString = event.target.result; // ပုံစံပြောင်းပြီး သိမ်းလိုက်ပြီ
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    deliForm.addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        const type = document.getElementById("inputType").value;
+        const ward = document.getElementById("inputWard").value;
+        const name = document.getElementById("inputName").value;
+        const phone = document.getElementById("inputPhone").value || '';
+        const mapUrl = document.getElementById("inputMap").value || '';
+        const notes = document.getElementById("inputNotes").value || '-';
+
+        const newData = { 
+            id: Date.now(), 
+            type, ward, name, phone, mapUrl, notes,
+            image: base64ImageString // ပုံစာသားကိုပါ ထည့်သိမ်းမယ်
+        };
+
+        let list = localStorage.getItem("lashioDeliUltimatePro") ? JSON.parse(localStorage.getItem("lashioDeliUltimatePro")) : [];
+        list.unshift(newData);
+        localStorage.setItem("lashioDeliUltimatePro", JSON.stringify(list));
+
+        // Reset inputs
+        deliForm.reset();
+        base64ImageString = ""; // ပုံရှင်းထုတ်မယ်
+
+        // သွင်းပြီးရင် ဒေတာရှာဖွေရေးစာမျက်နှာသို့ တန်းသွားမယ်
+        switchPage('search-page');
+        document.querySelectorAll('.tab-btn')[0].classList.remove('active');
+        document.querySelectorAll('.tab-btn')[1].classList.add('active');
+    });
+
+    function displayData() {
+        const listContainer = document.getElementById("listContainer");
+        let list = localStorage.getItem("lashioDeliUltimatePro") ? JSON.parse(localStorage.getItem("lashioDeliUltimatePro")) : [];
+
+        listContainer.innerHTML = "";
+
+        if (currentFilterType && currentFilterValue) {
+            list = list.filter(item => item[currentFilterType] === currentFilterValue);
+        }
+
+        if(list.length === 0) {
+            listContainer.innerHTML = `<div class="no-data">မှတ်တမ်းမရှိသေးပါဗျာ။</div>`;
+            return;
+        }
+
+        list.forEach(item => {
+            const card = document.createElement("div");
+            card.className = "record-card clearfix";
+            
+            // ဓာတ်ပုံရှိမရှိ စစ်ဆေးပြီး ပြသမည့်ပုံစံ
+            const imgDisplay = item.image ? `display:block;` : `display:none;`;
+
+            card.innerHTML = `
+                <div class="record-header">
+                    <div class="record-title">${item.name}</div>
+                    <div class="record-badges">
+                        <span class="badge badge-type">${item.type}</span>
+                        <span class="badge badge-ward">${item.ward}</span>
+                    </div>
+                </div>
+                
+                <div class="info-link">
+                    ${item.mapUrl ? `<a href="${item.mapUrl}" target="_blank" class="link-map">📍 မြေပုံကြည့်ရန်</a>` : ''}
+                    ${item.phone ? `<a href="tel:${item.phone}" class="link-phone">📞 ဖုန်းခေါ်ရန်</a>` : ''}
+                </div>
+
+                <div class="record-img-box" style="${imgDisplay}">
+                    <img src="${item.image}" class="record-img" alt="Location Image">
+                </div>
+
+                <div class="record-notes">ℹ️ ${item.notes}</div>
+                <button class="btn-del" onclick="deleteData(${item.id})">ဖျက်မည်</button>
+            `;
+            listContainer.appendChild(card);
+        });
+    }
+
+    function filterBy(field, value) {
+        document.querySelectorAll('.btn-filter').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        currentFilterType = field;
+        currentFilterValue = value;
+        displayData();
+    }
+
+    function resetFilters() {
+        document.querySelectorAll('.btn-filter').forEach(btn => btn.classList.remove('active'));
+        document.getElementById("textSearch").value = "";
+        currentFilterType = null;
+        currentFilterValue = null;
+        displayData();
+    }
+
+    function deleteData(id) {
+        if(confirm("ဖျက်မှာ သေချာပါသလား?")) {
+            let list = JSON.parse(localStorage.getItem("lashioDeliUltimatePro"));
+            list = list.filter(item => item.id !== id);
+            localStorage.setItem("lashioDeliUltimatePro", JSON.stringify(list));
+            displayData();
+        }
+    }
+
+    function searchText() {
+        const searchVal = document.getElementById("textSearch").value.toLowerCase();
+        const cards = document.getElementsByClassName("record-card");
+
+        for (let i = 0; i < cards.length; i++) {
+            const card = cards[i];
+            if (card.innerText.toLowerCase().includes(searchVal)) {
+                card.style.display = "";
+            } else {
+                card.style.display = "none";
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
